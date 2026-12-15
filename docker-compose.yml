@@ -1,0 +1,32 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      PROD: "true"
+      DB_USER: amsa
+      DB_PASSWORD: practica4
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: users_db
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18.1
+    environment:
+      POSTGRES_USER: amsa
+      POSTGRES_PASSWORD: practica4
+      POSTGRES_DB: users_db
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U amsa -d users_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
